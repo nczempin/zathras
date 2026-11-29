@@ -396,6 +396,71 @@ namespace Eval {
 				-30, -30,   0,   0,   0,   0, -30, -30,
 				-50, -30, -30, -30, -30, -30, -30, -50
 			};
+#if defined(ZATHRAS_EXP_181_EDEN_PST) || defined(ZATHRAS_EXP_ALL_EDEN)
+			// Original Eden 10x10-mailbox tables translated 1-to-1 to 64-square rows (rank 8 down to rank 1, files a..h)
+			static const int eden_bishop_pst[64] = {
+				-15, -10,  -5, -10, -10,  -6, -10, -15,
+				 -7,   1,  -1,   2,   3,  -1,   2,  -9,
+				  0,  -1,  -2,   3,   4,  -1,   0,   1,
+				  1,   5,   7,   6,   6,   7,   5,   1,
+				  1,   5,   7,   6,   6,   7,   5,   1,
+				  0,  -1,  -2,   3,   4,  -1,   0,   1,
+				 -7,   1,  -1,   2,   3,  -1,   2,  -9,
+				-15, -10,  -5, -10, -10,  -6, -10, -15
+			};
+			static const int eden_knight_pst[64] = {
+				-31,  -7,  -8,  -8,  -8,  -8,  -8, -31,
+				 -9,  -4,  -2,   2,   3,  -2,  -4,  -9,
+				 -5,   0,   2,   1,   1,   4,   0,  -5,
+				 -4,   1,   2,   8,   8,   2,   1,  -5,
+				 -4,   1,   2,   8,   8,   2,   1,  -5,
+				 -5,   0,   5,   1,   1,   6,   0,  -5,
+				 -9,  -4,  -2,   2,   2,  -2,  -4,  -9,
+				-31,  -7,  -8,  -8,  -8,  -8,  -8, -31
+			};
+			static const int eden_pawn_pst[64] = {
+				  0,   0,   0,   0,   0,   0,   0,   0,
+				 16,  22,  35,  45,  45,  35,  22,  16,
+				  7,  14,  20,  24,  24,  20,  14,   7,
+				  3,   4,   5,   6,   8,   5,   4,   3,
+				  0,   0,   3,  30,  40,   1,   0,   0,
+				 -2,   1,  -2,   1,   2,  -1,   1,  -2,
+				  2,   2,   2,  -9, -11,   1,   2,   2,
+				  0,   0,   0,   0,   0,   0,   0,   0
+			};
+			static const int eden_king_eg_pst[64] = {
+				 -5,  -3,   1,   2,   2,   1,  -3,  -5,
+				 -3,   1,   2,   3,   3,   2,   1,  -3,
+				  1,   2,   3,   4,   4,   3,   2,   1,
+				  2,   3,   4,   5,   5,   4,   3,   2,
+				  2,   3,   4,   5,   5,   4,   3,   2,
+				  1,   2,   3,   4,   4,   3,   2,   1,
+				 -3,   1,   2,   3,   3,   2,   1,  -3,
+				 -5,  -3,   1,   2,   2,   1,  -3,  -5
+			};
+#endif
+#if defined(ZATHRAS_EXP_180_KBNK) || defined(ZATHRAS_EXP_ALL_EDEN)
+			static const int eden_kbnk_light_pst[64] = {
+				-50, -40, -30, -20, -15,  -8,  -5,   0,
+				-40,   1,   2,   3,   3,   2,   1,  -5,
+				-30,   2,   3,   4,   4,   3,   2,  -8,
+				-20,   3,   4,   5,   5,   4,   3, -15,
+				-15,   3,   4,   5,   5,   4,   3, -20,
+				 -8,   2,   3,   4,   4,   3,   2, -30,
+				 -5,   1,   2,   3,   3,   2,   1, -40,
+				  0,  -5,  -6,  -7,  -8, -10, -40, -50
+			};
+			static const int eden_kbnk_dark_pst[64] = {
+				  0,  -5,  -8, -15, -20, -30, -40, -50,
+				 -5,   1,   2,   3,   3,   2,   1, -40,
+				 -8,   2,   3,   4,   4,   3,   2, -30,
+				-15,   3,   4,   5,   5,   4,   3, -20,
+				-20,   3,   4,   5,   5,   4,   3, -15,
+				-30,   2,   3,   4,   4,   3,   2,  -8,
+				-40,   1,   2,   3,   3,   2,   1,  -5,
+				-50, -40, -30, -20, -15,  -8, -5,   0
+			};
+#endif
 
 			const Position* p = &position;
 			const bb white_pawns = p->pawns & p->white;
@@ -435,8 +500,27 @@ namespace Eval {
 
 			int whiteMValue = 100 * wp + 320 * wn + 330 * wb + 500 * wr + 900 * wq;
 			int blackMValue = 100 * bp + 320 * bn + 330 * bb_cnt + 500 * br + 900 * bq;
+#if defined(ZATHRAS_EXP_181_EDEN_PST) || defined(ZATHRAS_EXP_ALL_EDEN)
+			// #181: Original Eden pieceValues[] = { 100, 325, 325, 500, 975, 250 }
+			whiteMValue = 100 * wp + 325 * wn + 325 * wb + 500 * wr + 975 * wq;
+			blackMValue = 100 * bp + 325 * bn + 325 * bb_cnt + 500 * br + 975 * bq;
+#endif
+			PieceCount wpc(wp, wn, wb, wr, wq);
+			PieceCount bpc(bp, bn, bb_cnt, br, bq);
+			const bool edenEndgame = isEndgame(wpc) && isEndgame(bpc);
+
 			if (wb >= 2) whiteMValue += 30;
 			if (bb_cnt >= 2) blackMValue += 30;
+#if defined(ZATHRAS_EXP_177_EG_PIECES) || defined(ZATHRAS_EXP_ALL_EDEN)
+			// #177: Eden getEndgameValue +50 bishop pair in endgame (vs +30 in middlegame -> +20 extra in EG)
+			// and getPieceEndgameValue: Rook +25, Queen -25, Bishop +3, Knight -3
+			if (edenEndgame) {
+				if (wb >= 2) whiteMValue += 20;
+				if (bb_cnt >= 2) blackMValue += 20;
+				whiteMValue += 25 * wr - 25 * wq + 3 * wb - 3 * wn;
+				blackMValue += 25 * br - 25 * bq + 3 * bb_cnt - 3 * bn;
+			}
+#endif
 
 			int phase = (wn + bn + wb + bb_cnt) + 2 * (wr + br) + 4 * (wq + bq);
 			if (phase > 24) phase = 24;
@@ -459,46 +543,98 @@ namespace Eval {
 			};
 
 			static constexpr bb FILE_A = 0x0101010101010101ULL;
+#if defined(ZATHRAS_EXP_178_EG_PAWNS) || defined(ZATHRAS_EXP_ALL_EDEN)
+			static const int eden_passed_progression[8] = { 0, 7, 14, 27, 38, 45, 60, 0 };
+#else
 			static const int passed_bonus[8] = { 0, 5, 10, 20, 35, 60, 100, 0 };
+#endif
 
 			int w_doubled = countSetBits(white_pawns & (white_pawns << 8));
 			int b_doubled = countSetBits(black_pawns & (black_pawns >> 8));
-			int whitePos = -w_doubled * 12
-				+ sum_pst_w(white_knights, knight_pst)
-				+ sum_pst_w(white_bishops, bishop_pst)
+#if defined(ZATHRAS_EXP_178_EG_PAWNS) || defined(ZATHRAS_EXP_ALL_EDEN)
+			// #178: Eden doubled pawn penalty is -16 in MG and -18 in EG
+			const int doubled_pen = edenEndgame ? 18 : 16;
+#else
+			const int doubled_pen = 12;
+#endif
+#if defined(ZATHRAS_EXP_181_EDEN_PST) || defined(ZATHRAS_EXP_ALL_EDEN)
+			const int* active_knight_pst = eden_knight_pst;
+			const int* active_bishop_pst = eden_bishop_pst;
+			const int* active_pawn_pst = eden_pawn_pst;
+#else
+			const int* active_knight_pst = knight_pst;
+			const int* active_bishop_pst = bishop_pst;
+			const int* active_pawn_pst = pawn_pst;
+#endif
+			int whitePos = -w_doubled * doubled_pen
+				+ (edenEndgame ? 0 : sum_pst_w(white_knights, active_knight_pst))
+				+ (edenEndgame ? 0 : sum_pst_w(white_bishops, active_bishop_pst))
 				+ sum_pst_w(white_queens, queen_pst);
-			int blackPos = -b_doubled * 12
-				+ sum_pst_b(black_knights, knight_pst)
-				+ sum_pst_b(black_bishops, bishop_pst)
+			int blackPos = -b_doubled * doubled_pen
+				+ (edenEndgame ? 0 : sum_pst_b(black_knights, active_knight_pst))
+				+ (edenEndgame ? 0 : sum_pst_b(black_bishops, active_bishop_pst))
 				+ sum_pst_b(black_queens, queen_pst);
+#if !defined(ZATHRAS_EXP_181_EDEN_PST) && !defined(ZATHRAS_EXP_ALL_EDEN)
+			if (edenEndgame) {
+				whitePos += sum_pst_w(white_knights, active_knight_pst) + sum_pst_w(white_bishops, active_bishop_pst);
+				blackPos += sum_pst_b(black_knights, active_knight_pst) + sum_pst_b(black_bishops, active_bishop_pst);
+			}
+#endif
 
 			bb b = white_pawns;
 			while (b) {
 				uint8_t sq = Positions::Bitboard::extract_and_remove_square(b);
-				whitePos += pawn_pst[sq ^ 56];
 				int rank = sq >> 3;
 				int file = sq & 7;
-				bb adj_files = (FILE_A << file)
-					| (file > 0 ? (FILE_A << (file - 1)) : 0ULL)
+				bb neighbor_files = (file > 0 ? (FILE_A << (file - 1)) : 0ULL)
 					| (file < 7 ? (FILE_A << (file + 1)) : 0ULL);
+				bb adj_files = (FILE_A << file) | neighbor_files;
 				bb ahead_mask = (rank < 7) ? (~0ULL << ((rank + 1) * 8)) : 0ULL;
+#if defined(ZATHRAS_EXP_178_EG_PAWNS) || defined(ZATHRAS_EXP_ALL_EDEN)
+				// #178: Eden getPawnMidgameValue vs getPawnEndgameValue
+				int p_val = edenEndgame ? (active_pawn_pst[sq ^ 56] / 2) : active_pawn_pst[sq ^ 56];
+				if ((black_pawns & adj_files & ahead_mask) == 0) {
+					p_val += edenEndgame
+						? static_cast<int>(1.5 * eden_passed_progression[rank])
+						: eden_passed_progression[rank];
+				}
+				if ((white_pawns & neighbor_files) == 0) {
+					p_val -= edenEndgame ? 15 : 12;
+				}
+				whitePos += p_val;
+#else
+				whitePos += active_pawn_pst[sq ^ 56];
 				if ((black_pawns & adj_files & ahead_mask) == 0) {
 					whitePos += passed_bonus[rank];
 				}
+#endif
 			}
 			b = black_pawns;
 			while (b) {
 				uint8_t sq = Positions::Bitboard::extract_and_remove_square(b);
-				blackPos += pawn_pst[sq];
 				int rank = sq >> 3;
 				int file = sq & 7;
-				bb adj_files = (FILE_A << file)
-					| (file > 0 ? (FILE_A << (file - 1)) : 0ULL)
+				bb neighbor_files = (file > 0 ? (FILE_A << (file - 1)) : 0ULL)
 					| (file < 7 ? (FILE_A << (file + 1)) : 0ULL);
+				bb adj_files = (FILE_A << file) | neighbor_files;
 				bb ahead_mask = (rank > 0) ? ((1ULL << (rank * 8)) - 1ULL) : 0ULL;
+#if defined(ZATHRAS_EXP_178_EG_PAWNS) || defined(ZATHRAS_EXP_ALL_EDEN)
+				int p_val = edenEndgame ? (active_pawn_pst[sq] / 2) : active_pawn_pst[sq];
+				if ((white_pawns & adj_files & ahead_mask) == 0) {
+					p_val += edenEndgame
+						? static_cast<int>(1.5 * eden_passed_progression[7 - rank])
+						: eden_passed_progression[7 - rank];
+				}
+				if ((black_pawns & neighbor_files) == 0) {
+					p_val -= edenEndgame ? 15 : 12;
+				}
+				blackPos += p_val;
+#else
+				blackPos += active_pawn_pst[sq];
 				if ((white_pawns & adj_files & ahead_mask) == 0) {
 					blackPos += passed_bonus[7 - rank];
 				}
+#endif
 			}
 			b = white_rooks;
 			while (b) {
@@ -521,16 +657,66 @@ namespace Eval {
 
 			uint8_t wk_sq = white_kings ? Positions::Bitboard::extract_square(white_kings) : 4;
 			uint8_t bk_sq = black_kings ? Positions::Bitboard::extract_square(black_kings) : 60;
-			int wk_score = (king_mg_pst[wk_sq ^ 56] * phase + king_eg_pst[wk_sq ^ 56] * (24 - phase)) / 24;
-			int bk_score = (king_mg_pst[bk_sq] * phase + king_eg_pst[bk_sq] * (24 - phase)) / 24;
+#if defined(ZATHRAS_EXP_181_EDEN_PST) || defined(ZATHRAS_EXP_ALL_EDEN)
+			const int* active_king_eg_pst = eden_king_eg_pst;
+#else
+			const int* active_king_eg_pst = king_eg_pst;
+#endif
+#if defined(ZATHRAS_EXP_180_KBNK) || defined(ZATHRAS_EXP_ALL_EDEN)
+			// #180: Eden adjustKingSquaresForKBNK
+			static constexpr bb LIGHT_SQUARES_BB = 0x55AA55AA55AA55AAULL;
+			if ((wpc.isKBNK() && bpc.loneKing()) || (bpc.isKBNK() && wpc.loneKing())) {
+				bb kbn_bishops = wpc.isKBNK() ? white_bishops : black_bishops;
+				active_king_eg_pst = (kbn_bishops & LIGHT_SQUARES_BB) ? eden_kbnk_light_pst : eden_kbnk_dark_pst;
+			}
+#endif
+			int wk_score = (king_mg_pst[wk_sq ^ 56] * phase + active_king_eg_pst[wk_sq ^ 56] * (24 - phase)) / 24;
+			int bk_score = (king_mg_pst[bk_sq] * phase + active_king_eg_pst[bk_sq] * (24 - phase)) / 24;
+
+#if defined(ZATHRAS_EXP_182_MG_POS) || defined(ZATHRAS_EXP_ALL_EDEN)
+			// #182: Eden middlegame positional heuristics (blocked d2/d7 pawn by d3/d6 bishop, unmoved f1/f8 bishop,
+			// king open/half-open files, uncastled center king, and castled pawn shield)
+			if (!edenEndgame) {
+				// White bishop on f1 (sq 5) with friendly pieces on e2 (sq 12) / g2 (sq 14)
+				if (white_bishops & (1ULL << 2)) { // f1 in twisted index: 7 - 5 + 0*8 = 2
+					if (p->white & (1ULL << 11)) whitePos -= 3; // e2: 7 - 4 + 1*8 = 11
+					if (p->white & (1ULL << 9))  whitePos -= 1; // g2: 7 - 6 + 1*8 = 9
+				}
+				// White bishop on d3 (7 - 3 + 2*8 = 20) blocking White pawn on d2 (7 - 3 + 1*8 = 12)
+				if ((white_bishops & (1ULL << 20)) && (white_pawns & (1ULL << 12))) {
+					whitePos -= 25;
+				}
+				// Black bishop on f8 (7 - 5 + 7*8 = 58) with friendly pieces on e7 (51) / g7 (49)
+				if (black_bishops & (1ULL << 58)) {
+					if (p->black & (1ULL << 51)) blackPos -= 3;
+					if (p->black & (1ULL << 49)) blackPos -= 1;
+				}
+				// Black bishop on d6 (7 - 3 + 5*8 = 44) blocking Black pawn on d7 (7 - 3 + 6*8 = 52)
+				if ((black_bishops & (1ULL << 44)) && (black_pawns & (1ULL << 52))) {
+					blackPos -= 25;
+				}
+				// Queen open-file bonus (getQueenValue = getRookValue / 4 = +3 on open file)
+				bb wq_bb = white_queens;
+				while (wq_bb) {
+					uint8_t sq = Positions::Bitboard::extract_and_remove_square(wq_bb);
+					bb fmask = FILE_A << (sq & 7);
+					if (((white_pawns | black_pawns) & fmask) == 0) whitePos += 3;
+				}
+				bb bq_bb = black_queens;
+				while (bq_bb) {
+					uint8_t sq = Positions::Bitboard::extract_and_remove_square(bq_bb);
+					bb fmask = FILE_A << (sq & 7);
+					if (((white_pawns | black_pawns) & fmask) == 0) blackPos += 3;
+				}
+			}
+#endif
 
 			int whiteValue = whitePos + wk_score;
 			int blackValue = blackPos + bk_score;
 
-			// #179: Eden material trade-down bonus in endgame when ahead > 105 cp
-			PieceCount wpc(wp, wn, wb, wr, wq);
-			PieceCount bpc(bp, bn, bb_cnt, br, bq);
-			if (isEndgame(wpc) && isEndgame(bpc)) {
+#if !defined(ZATHRAS_NO_179_TRADEDOWN)
+			// #179: Eden trade-down bonus in endgame when ahead > 105 cp (graduated in PR #183; define ZATHRAS_NO_179_TRADEDOWN to ablate off)
+			if (edenEndgame) {
 				if (whiteMValue > blackMValue + 105) {
 					int diff = whiteMValue + blackMValue - 500;
 					int bonus = (8000 - diff) / 100;
@@ -543,6 +729,7 @@ namespace Eval {
 					if (bonus > 0) blackValue += bonus;
 				}
 			}
+#endif
 
 			// Endgame mop-up when clearly winning
 			if (phase <= 6) {

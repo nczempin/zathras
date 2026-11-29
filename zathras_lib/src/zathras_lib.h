@@ -1,7 +1,10 @@
 #pragma once
 #include "Square.h"
 #include <string>
-const std::string VERSION = "0.0.9-rc1";
+#ifndef ZATHRAS_VERSION_STR
+#define ZATHRAS_VERSION_STR "0.0.9-rc1"
+#endif
+const std::string VERSION = ZATHRAS_VERSION_STR;
 
 namespace Zathras_lib {
 	void init() {
